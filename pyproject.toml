@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "canadian-life-risk"
+version = "1.0.0"
+requires-python = ">=3.11,<3.13"
+description = "An educational Canadian term insurance cash-flow and risk workbench"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
