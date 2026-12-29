@@ -1,0 +1,32 @@
+[client]
+toolbarMode = "minimal"
+
+[theme]
+baseRadius = "10px"
+paddingTop = "1.1rem"
+showWidgetBorder = true
+showSidebarBorder = false
+
+[theme.light]
+primaryColor = "#086C65"
+backgroundColor = "#F6F7F3"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#192E33"
+borderColor = "#D4DEDB"
+linkColor = "#086C65"
+
+[theme.dark]
+primaryColor = "#80D9C8"
+backgroundColor = "#142629"
+secondaryBackgroundColor = "#203639"
+textColor = "#EFF6F1"
+borderColor = "#456163"
+linkColor = "#91DFCE"
+
+[theme.sidebar]
+backgroundColor = "#173538"
+secondaryBackgroundColor = "#214548"
+textColor = "#F0F6F2"
+primaryColor = "#98E1CF"
+borderColor = "#456769"
+paddingTop = "1.25rem"

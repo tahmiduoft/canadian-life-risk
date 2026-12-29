@@ -5,14 +5,11 @@ import plotly.express as px
 import requests
 import streamlit as st
 
+from experience_view import experience
+from presentation import cad, chart, grid, heading, kpis, shell
+
 API = "http://127.0.0.1:8765"
 st.set_page_config(page_title="Canadian Life Risk", page_icon="◈", layout="wide")
-st.markdown(
-    """<style>.stApp{background:#f6f7f3}h1,h2,h3{letter-spacing:-.03em;color:#153b38}h1{font-family:Georgia,serif!important}section[data-testid=stSidebar]{background:#e5eeea}[data-testid=stMetric]{background:white;padding:12px 18px;border-top:3px solid #268277}</style>""",
-    unsafe_allow_html=True,
-)
-
-
 def call(method, path, body=None):
     try:
         response = requests.request(method, API + path, json=body, timeout=90)
@@ -28,101 +25,10 @@ def call(method, path, body=None):
         st.stop()
 
 
-def grid(rows, filename):
-    frame = pd.DataFrame(rows)
-    st.dataframe(frame, hide_index=True, width="stretch")
-    st.download_button(
-        "Export CSV",
-        frame.to_csv(index=False),
-        filename + ".csv",
-        "text/csv",
-        key="csv" + filename,
-    )
-
-
-def chart(fig):
-    fig.update_layout(
-        template="plotly_white",
-        paper_bgcolor="#f6f7f3",
-        margin=dict(t=25, b=40, l=30, r=20),
-        colorway=["#12665f", "#b55d31", "#536d8a", "#97759a"],
-        legend_title_text="",
-    )
-    st.plotly_chart(fig, width="stretch")
-
-
-def kpis(items):
-    for col, (name, value) in zip(st.columns(len(items)), items):
-        col.metric(name, value)
-
-
-def cad(x):
-    return f"-${abs(x):,.2f}" if x < 0 else f"${x:,.2f}"
-
-
+section = shell(API)
 health = call("GET", "/health")
-st.sidebar.title("Canadian Life Risk")
-section = st.sidebar.radio(
-    "Workbench",
-    [
-        "Experience study",
-        "Term pricing",
-        "In-force valuation",
-        "Portfolio risk",
-        "Risk register",
-    ],
-)
-st.sidebar.caption(f"CAD · Annual cash flows · v{health['version']}")
-st.sidebar.caption(health["basis"])
-st.sidebar.link_button("Local API reference", API + "/docs")
-st.title(section)
 if section == "Experience study":
-    s = call("GET", "/v1/model-metrics")
-    st.caption(s["metadata"]["observations"] + " · figures by policy count")
-    d = pd.DataFrame(s["experience"])
-    kpis(
-        [
-            ("Exposed policies", f"{d.exposure.sum():,.0f}"),
-            ("Death terminations", f"{d.deaths.sum():,.1f}"),
-            ("Aggregate A/E", f"{d.deaths.sum()/d.expected.sum():.3f}"),
-        ]
-    )
-    sex = st.selectbox("Sex class", ["All", "Male", "Female"])
-    if sex != "All":
-        d = d[d.sex == (1 if sex == "Male" else 2)]
-    d["class"] = (
-        d.sex.map({1: "Male", 2: "Female"})
-        + " · "
-        + d.smoke.map({1: "smoker", 2: "non-smoker"})
-    )
-    chart(
-        px.line(
-            d,
-            x="year",
-            y="ae",
-            color="class",
-            markers=True,
-            labels={"year": "Policy year starting", "ae": "Actual / expected deaths"},
-            hover_data=["deaths", "exposure", "expected", "ae_low", "ae_high"],
-        )
-    )
-    st.caption(
-        "Count exposure and expected deaths use compatible CIA definitions in full mode. Intervals treat expected counts as fixed. Contributor company counts are unavailable."
-    )
-    views = st.tabs(
-        ["Model comparison", "Source reconciliation", "Historical experience"]
-    )
-    with views[0]:
-        st.subheader("Validation selection · " + s["selected"])
-        grid(s["comparison"], "model_comparison")
-        with st.expander("Splits and test calibration"):
-            st.dataframe(s["splits"])
-            st.dataframe(s["groups"])
-    with views[1]:
-        grid(s["qa"], "data_quality")
-    with views[2]:
-        grid(d, "observed_cells")
-    st.link_button("Download technical report", API + "/v1/reports/actuarial-report")
+    experience(call("GET", "/v1/model-metrics"), health["mode"])
 elif section in ["Term pricing", "In-force valuation"]:
     st.caption("Synthetic single-life contract · " + health["basis"])
     a, b, c, d = st.columns(4)
