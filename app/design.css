@@ -24,3 +24,8 @@
 .brief-label {letter-spacing:.1em;text-transform:uppercase;font-size:.71rem;font-weight:700;margin-bottom:.3rem}
 .brief-number {font:500 2.1rem/1.15 Georgia,serif;letter-spacing:-.045em;margin:.15rem 0 .25rem}
 @media(max-width:700px) { [data-testid="stMainBlockContainer"]{padding-inline:1rem} .brand{margin-bottom:.5rem} }
+.brand {font-size:1.24rem;line-height:1.2;gap:.55rem;white-space:nowrap}
+.brand-mark {flex-shrink:0}
+[data-testid="stSidebar"] .stButton button {text-align:left}
+[data-testid="stSidebar"] .stButton button > div {width:100%;justify-content:flex-start}
+[data-testid="stSidebar"] hr {margin:.7rem 0}
