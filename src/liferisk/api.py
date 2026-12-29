@@ -11,7 +11,7 @@ from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import Field, create_model
-from swagger_ui_bundle import swagger_ui_path
+from importlib.resources import files
 
 from .actuarial import SHOCKS, basis_name, policy
 from .paths import DB, OUTPUT, ROOT
@@ -36,9 +36,9 @@ BASIS = "cia" if MODE == "full" else "demo"
 OUT = OUTPUT if MODE == "full" else ROOT / "outputs/smoke"
 DATABASE = DB
 api = FastAPI(
-    title="Canadian Life Risk Workbench", version="1.0", docs_url=None, redoc_url=None
+    title="Canadian Life Risk Workbench", version="1.0", description="Explore Canadian mortality experience, quote a term policy and test a synthetic portfolio. Premiums and liabilities are in Canadian dollars. Open an operation and choose Try it out to send a request to the local service.", docs_url=None, redoc_url=None
 )
-api.mount("/assets/swagger", StaticFiles(directory=swagger_ui_path), name="swagger")
+api.mount("/assets/swagger", StaticFiles(directory=str(files("fastapi_offline") / "static")), name="swagger")
 workers = BoundedSemaphore(1)
 Scenario = Literal[tuple(SHOCKS)]
 Row = dict[str, float | int | str | bool | None]
@@ -150,8 +150,8 @@ def docs():
         title="API reference",
         swagger_js_url="/assets/swagger/swagger-ui-bundle.js",
         swagger_css_url="/assets/swagger/swagger-ui.css",
-        swagger_favicon_url="/assets/swagger/favicon-32x32.png",
-        swagger_ui_parameters={"validatorUrl": None},
+        swagger_favicon_url="/assets/swagger/favicon.png",
+        swagger_ui_parameters={"validatorUrl": None, "defaultModelsExpandDepth": -1, "filter": True},
     )
 
 
@@ -177,7 +177,7 @@ async def missing(request, error):
     )
 
 
-@api.get("/health")
+@api.get("/health", tags=["Service"])
 def health() -> dict[str, str]:
     return dict(status="ok", mode=MODE, basis=basis_name(BASIS), version="1.0")
 
@@ -187,12 +187,12 @@ def case(params):
     return result | {"schedule": df.to_dict("records")}
 
 
-@api.post("/v1/quote", response_model=Case)
+@api.post("/v1/quote", response_model=Case, tags=["Policy calculations"])
 def quote(request: Profile):
     return case(request.model_dump())
 
 
-@api.post("/v1/valuation", response_model=Case)
+@api.post("/v1/valuation", response_model=Case, tags=["Policy calculations"])
 def value(request: Valuation):
     return case(request.model_dump())
 
@@ -216,7 +216,7 @@ def limited(function, *args):
         workers.release()
 
 
-@api.post("/v1/stress-test", response_model=StressResult)
+@api.post("/v1/stress-test", response_model=StressResult, tags=["Portfolio risk"])
 def stress_test(request: StressInput):
     s, annual = limited(stresses, request.policies, request.seed)
     return dict(
@@ -239,7 +239,7 @@ def simulation(n, seed, paths, share, commission):
     )
 
 
-@api.post("/v1/simulate", response_model=SimulationResult)
+@api.post("/v1/simulate", response_model=SimulationResult, tags=["Portfolio risk"])
 def sim(request: Simulation):
     return limited(
         simulation,
@@ -251,7 +251,7 @@ def sim(request: Simulation):
     )
 
 
-@api.get("/v1/model-metrics", response_model=StudyResult)
+@api.get("/v1/model-metrics", response_model=StudyResult, tags=["Study and reports"])
 def study():
     if not (OUT / "run.json").exists():
         raise HTTPException(503, "Rebuild the selected study first")
@@ -273,7 +273,7 @@ def study():
     )
 
 
-@api.get("/v1/reports/{document}")
+@api.get("/v1/reports/{document}", tags=["Study and reports"])
 def report(document: Literal["actuarial-report", "risk-briefing"]):
     folder = ROOT / "report" if MODE == "full" else OUT / "report"
     return FileResponse(
@@ -283,7 +283,7 @@ def report(document: Literal["actuarial-report", "risk-briefing"]):
     )
 
 
-@api.get("/v1/risks", response_model=list[Risk])
+@api.get("/v1/risks", response_model=list[Risk], tags=["Risk governance"])
 def risks(status: Literal["Open", "Closed"] | None = None, category: str | None = None):
     with connection(DATABASE) as c:
         rows = items(c, "risks")
@@ -295,7 +295,7 @@ def risks(status: Literal["Open", "Closed"] | None = None, category: str | None 
     ]
 
 
-@api.get("/v1/actions", response_model=list[Action])
+@api.get("/v1/actions", response_model=list[Action], tags=["Risk governance"])
 def actions(
     status: Literal["Open", "In progress", "Closed"] | None = None,
     risk_id: str | None = None,
@@ -310,37 +310,37 @@ def actions(
     ]
 
 
-@api.post("/v1/risks", response_model=Risk, status_code=201)
+@api.post("/v1/risks", response_model=Risk, status_code=201, tags=["Risk governance"])
 def new_risk(r: Risk):
     with connection(DATABASE) as c:
         return save(c, "risks", r.model_dump(mode="json"))
 
 
-@api.patch("/v1/risks/{key}", response_model=Risk)
+@api.patch("/v1/risks/{key}", response_model=Risk, tags=["Risk governance"])
 def update_risk(key: str, r: RiskPatch):
     with connection(DATABASE) as c:
         return save(c, "risks", r.model_dump(mode="json", exclude_unset=True), key)
 
 
-@api.post("/v1/actions", response_model=Action, status_code=201)
+@api.post("/v1/actions", response_model=Action, status_code=201, tags=["Risk governance"])
 def new_action(a: Action):
     with connection(DATABASE) as c:
         return save(c, "actions", a.model_dump(mode="json"))
 
 
-@api.patch("/v1/actions/{key}", response_model=Action)
+@api.patch("/v1/actions/{key}", response_model=Action, tags=["Risk governance"])
 def update_action(key: str, a: ActionPatch):
     with connection(DATABASE) as c:
         return save(c, "actions", a.model_dump(mode="json", exclude_unset=True), key)
 
 
-@api.post("/v1/snapshots", status_code=201)
+@api.post("/v1/snapshots", status_code=201, tags=["Risk governance"])
 def take_snapshot(r: SnapshotName) -> dict[str, int]:
     with connection(DATABASE) as c:
         return {"id": snapshot(c, r.name)}
 
 
-@api.get("/v1/snapshots")
+@api.get("/v1/snapshots", tags=["Risk governance"])
 def snapshots() -> list[Row]:
     with connection(DATABASE) as c:
         return [
@@ -349,13 +349,13 @@ def snapshots() -> list[Row]:
         ]
 
 
-@api.get("/v1/snapshots/compare")
+@api.get("/v1/snapshots/compare", tags=["Risk governance"])
 def diff(old: int, new: int) -> dict:
     with connection(DATABASE) as c:
         return compare(c, old, new)
 
 
-@api.get("/v1/register-summary")
+@api.get("/v1/register-summary", tags=["Risk governance"])
 def register_summary(as_of: date | None = None) -> dict:
     with connection(DATABASE) as c:
         return summary(items(c, "risks"), items(c, "actions"), as_of or date.today())
