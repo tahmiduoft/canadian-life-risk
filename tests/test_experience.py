@@ -1,8 +1,9 @@
 import sqlite3
+import zipfile
 import numpy as np
 import pandas as pd
 import pytest
-from liferisk.experience import KEY, AMOUNTS, audit_year, interval
+from liferisk.experience import KEY, AMOUNTS, audit_year, import_archive, interval
 from liferisk.models import compare, features, metrics, split
 from liferisk.paths import DB, ROOT, OUTPUT
 
@@ -146,3 +147,24 @@ def test_poisson_tree_controlled_base_margin():
         xgb.DMatrix(np.zeros((2, 1)), base_margin=np.log([1.0, 2.0]), nthread=1)
     )
     assert p[1] == pytest.approx(2 * p[0], rel=1e-5)
+
+
+def test_failed_source_controls_preserve_previous_import(tmp_path):
+    database = tmp_path / "workbench.sqlite"
+    archive = tmp_path / "experience.zip"
+    with sqlite3.connect(database) as con:
+        con.executescript((ROOT / "sql/experience.sql").read_text())
+        con.execute("INSERT INTO experience VALUES (2001,1,1,40,1,100,2,.6,1)")
+    with zipfile.ZipFile(archive, "w") as z:
+        for year in range(11, 24):
+            code = f"{year:02}{year+1:02}"
+            frame = source().assign(Year=int(code))
+            z.writestr("ILMSdb" + code + ".csv", frame.to_csv(index=False))
+            desc = DESC if year < 23 else DESC.replace("died: 2", "died: 8")
+            z.writestr("ILMSdb" + code + ".desc.txt", desc)
+    with pytest.raises(ValueError, match="control totals"):
+        import_archive(archive, database)
+    with sqlite3.connect(database) as con:
+        assert con.execute("SELECT year,deaths FROM experience").fetchall() == [
+            (2001, 2)
+        ]

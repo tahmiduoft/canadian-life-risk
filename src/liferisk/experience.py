@@ -123,6 +123,9 @@ def import_archive(archive=RAW / "experience.zip", database=DB):
             frame, audit = audit_year(data, code, desc)
             frames.append(frame)
             audits.append(audit)
+    controls = pd.DataFrame(audits)
+    if not controls.filter(like="_within_display_rounding").all().all():
+        raise ValueError("Annual control totals exceed stated rounding tolerances")
     frame = pd.concat(frames, ignore_index=True)
     with sqlite3.connect(database) as con:
         con.executescript((ROOT / "sql/experience.sql").read_text())
@@ -138,7 +141,7 @@ def import_archive(archive=RAW / "experience.zip", database=DB):
             actual, frame[["exposure", "deaths", "expected", "cells"]].sum(), rtol=1e-12
         ):
             raise ValueError("database reconciliation failed")
-    return pd.DataFrame(audits)
+    return controls
 
 
 def interval(frame):
