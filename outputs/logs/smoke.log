@@ -1,0 +1,16 @@
+{
+  "mode": "smoke",
+  "seed": 417,
+  "observations": "Synthetic smoke fixture",
+  "portfolio": "Synthetic at-issue 20-year term",
+  "basis": "Illustrative synthetic mortality v1",
+  "policies": 400,
+  "paths": 200,
+  "cohorts": 43,
+  "currency": "CAD",
+  "platform": "Darwin 15.6 arm64",
+  "python": "3.11.4",
+  "elapsed_analysis_seconds": 0.8100816668011248,
+  "process_peak_mib": 222.453125,
+  "elapsed_with_reports_seconds": 1.6561387497931719
+}

@@ -1,0 +1,18 @@
+experience.zip eb4bc5da7b43d23df83fd1a00238416b712c1cd0bb7f7ceaf09b4a72a7a6a8db
+cia2014.xlsx dc14c4d6e634407e8823d7b972bdcfe80f06918649a01f418919aa8e575b7d10
+{
+  "mode": "full",
+  "seed": 417,
+  "observations": "Observed CIA base T20 count experience",
+  "portfolio": "Synthetic at-issue 20-year term",
+  "basis": "CIA2014 historical select, age nearest birthday",
+  "policies": 10000,
+  "paths": 5000,
+  "cohorts": 48,
+  "currency": "CAD",
+  "platform": "Darwin 15.6 arm64",
+  "python": "3.11.4",
+  "elapsed_analysis_seconds": 11.88271545781754,
+  "process_peak_mib": 673.921875,
+  "elapsed_with_reports_seconds": 12.704564499901608
+}

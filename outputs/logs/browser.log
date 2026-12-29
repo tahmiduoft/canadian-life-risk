@@ -1,0 +1,8 @@
+Browser view Experience study visible: Aggregate A/E
+Browser view Term pricing visible: Annual gross premium
+Browser view In-force valuation visible: Base liability
+Browser view Portfolio risk visible: Gross expected shortfall
+Browser view Risk register visible: Overdue actions
+actuarial-report print pages 6
+risk-briefing print pages 1
+PASS · headless Chrome with isolated profile

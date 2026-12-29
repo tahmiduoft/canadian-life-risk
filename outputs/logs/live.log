@@ -1,0 +1,20 @@
+Live quote / duration-5 valuation (40, 'M', 'ns', 250000) 304.5775 448.3749
+Live quote / duration-5 valuation (55, 'F', 'sm', 100000) 976.1901 2979.3117
+Live combined stress and gross ES 18347703.941571727 9462042.225194968
+GET /docs 200 880 bytes
+GET /openapi.json 200 21211 bytes
+GET /assets/swagger/swagger-ui.css 200 144966 bytes
+GET /v1/risks 200 1678 bytes
+GET /v1/actions 200 530 bytes
+GET /v1/register-summary 200 126 bytes
+GET /v1/snapshots 200 129 bytes
+GET /v1/snapshots/compare?old=1&new=2 200 330 bytes
+GET /v1/reports/actuarial-report 200 144467 bytes
+GET /v1/reports/risk-briefing 200 41984 bytes
+2026-12-28 21:41:20.740 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+Streamlit view Experience study [('Exposed policies', '13,033,159'), ('Death terminations', '12,294.0'), ('Aggregate A/E', '0.973')]
+Streamlit view Term pricing [('Annual gross premium', '$304.58'), ('PV benefits', '$2,213.29'), ('PV expected profit', '$162.74')]
+Streamlit view In-force valuation [('Base liability', '$1,629.83'), ('Scenario liability', '$4,520.83'), ('Change', '$2,891.00')]
+Streamlit view Portfolio risk [('Gross 95% VaR', '$6,825,726.32'), ('Gross expected shortfall', '$9,462,042.23'), ('Retained expected shortfall', '$7,291,341.45'), ('Mean treaty cost', '$1,866,675.48'), ('ES reduction', '$2,170,700.78')]
+Streamlit view Risk register [('Open risks', '4'), ('Escalations', '1'), ('Overdue actions', '1')]
+PASS · live requests, two report downloads, five rendered views and two widget changes
