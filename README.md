@@ -11,7 +11,7 @@ A local actuarial workbench for a single-life, 20-year level-premium term contra
 | 10,000-policy lifetime loss, 95% VaR / ES | $6.83m / $9.46m |
 | 30% quota share, paired mean cost / ES reduction | $1.87m / $2.17m |
 
-![Synthetic portfolio lifetime present-value loss with 95% VaR and ES marked](outputs/full/loss.png)
+![Experience dashboard with observed and expected death counts, a yearly mortality trend and named navigation](report/workbench-preview.png)
 
 ## Read the results
 
@@ -54,7 +54,7 @@ The suite includes an independent backward prospective reserve, a root-solved pr
 
 ## Demonstrate in five minutes
 
-1. Open **Experience study**. Inspect A/E by year, the excluded rows and the same-cell historical comparison. CIA2014 won on validation. In the two latest years it predicted 3,225.39 deaths against 2,929 observed.
+1. Open **Experience study**. Choose **Filter experience** to compare sex or smoking classes. The dashed 100% line marks agreement with expected deaths. **Model validation** and **Source checks** show the model scores and excluded rows. CIA2014 won on validation. In the two latest years it predicted 3,225.39 deaths against 2,929 observed.
 2. Open **Term pricing** with default inputs. Trace opening premiums, year-end claims and the 5% PV margin. Open **In-force valuation**, keep the issued premium and move the duration to 20 to see all obligations expire.
 3. Open **Portfolio risk**. Compare the mortality shock with the combined shock. Change the ceded share to zero to recover the gross distribution. Compare mean treaty cost and upper-tail relief.
 4. Open **Risk register**. Compare November and December. The table-scale review closed while the treaty review remained open. Export the CSV and the briefing.
