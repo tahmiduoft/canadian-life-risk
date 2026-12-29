@@ -1,0 +1,15 @@
+[
+  {"document":"Fictional underwriting review","risk_id":"R1","lines":[
+    "Mortality drift remains under quarterly review.",
+    "Action | Chief actuary | 2027-02-15 | Request a quota-share renewal indication.",
+    "The pricing team should also check seasonal reporting delays.",
+    "Action | Pricing lead | TBD | Review sparse smoker cells."],"action_lines":[2,3,4]},
+  {"document":"Fictional treasury review","risk_id":"R2","lines":[
+    "Discount-rate sensitivity increased in the combined scenario.",
+    "Action | Treasurer | 2027-03-01 | Estimate the asset duration offset.",
+    "Review concluded at noon."],"action_lines":[2]},
+  {"document":"Fictional operations review","risk_id":"R3","lines":[
+    "The service team supplied an updated cost summary.",
+    "Action | Operations lead | 2027-02-10 | Reconcile unit servicing costs.",
+    "Action | TBD | 2027-02-28 | Confirm claim processing expense."],"action_lines":[2,3]}
+]
