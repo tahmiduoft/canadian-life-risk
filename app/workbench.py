@@ -6,6 +6,8 @@ import requests
 import streamlit as st
 
 from experience_view import experience
+from policy_view import policy_view
+from portfolio_view import portfolio_view
 from presentation import cad, chart, grid, heading, kpis, shell
 
 API = "http://127.0.0.1:8765"
@@ -29,170 +31,10 @@ section = shell(API)
 health = call("GET", "/health")
 if section == "Experience study":
     experience(call("GET", "/v1/model-metrics"), health["mode"])
-elif section in ["Term pricing", "In-force valuation"]:
-    st.caption("Synthetic single-life contract · " + health["basis"])
-    a, b, c, d = st.columns(4)
-    profile = dict(
-        age=a.number_input("Issue age (nearest birthday)", 20, 65, 40),
-        sex=b.selectbox("Sex", ["M", "F"]),
-        smoke=c.selectbox("Smoking class", ["ns", "sm"]),
-        face=d.number_input("Death benefit (CAD)", 50000, 2000000, 250000, step=25000),
-    )
-    r = call("POST", "/v1/quote", profile)
-    if section == "In-force valuation":
-        duration = st.slider("Completed policy years", 0, 20, 5)
-        issued = st.number_input(
-            "Issued annual premium (CAD)",
-            0.0,
-            2000000.0,
-            value=r["premium"],
-            format="%.4f",
-            key="issued" + str(tuple(profile.values())),
-        )
-        scenarios = [
-            s["scenario"] for s in call("GET", "/v1/model-metrics")["stresses"]
-        ]
-        scenario = st.selectbox(
-            "Valuation scenario", scenarios, index=scenarios.index("Combined adverse")
-        )
-        contract = dict(**profile, duration=duration, issued=issued)
-        base = call("POST", "/v1/valuation", contract)
-        r = call("POST", "/v1/valuation", dict(**contract, scenario=scenario))
-        kpis(
-            [
-                ("Base liability", cad(base["liability"])),
-                ("Scenario liability", cad(r["liability"])),
-                ("Change", cad(r["liability"] - base["liability"])),
-            ]
-        )
-        st.caption(
-            "Conditional on being active immediately before the next premium. Acquisition has already been paid."
-        )
-    else:
-        kpis(
-            [
-                ("Annual gross premium", cad(r["premium"])),
-                ("PV benefits", cad(r["pv_benefits"])),
-                ("PV expected profit", cad(r["pv_profit"])),
-            ]
-        )
-        st.caption(
-            "Default inputs reproduce the worked case. Premiums and maintenance are due at the start of each active year. Death benefits are paid at year-end."
-        )
-    with st.expander("Assumptions and premium components"):
-        st.json(r["assumptions"])
-        st.dataframe(
-            [
-                {
-                    k: r[k]
-                    for k in [
-                        "annuity",
-                        "pv_benefits",
-                        "pv_fixed",
-                        "pv_variable",
-                        "pv_premiums",
-                        "pv_profit",
-                    ]
-                }
-            ]
-        )
-    flows = pd.DataFrame(r["schedule"])
-    if not flows.empty:
-        chart(
-            px.line(
-                flows,
-                x="year",
-                y=["benefits", "premiums", "maintenance"],
-                labels={"value": "Expected CAD", "year": "Policy year"},
-            )
-        )
-        grid(flows, "contract_cashflows")
-    else:
-        st.info("The contract has expired. All remaining cash flows are zero.")
-elif section == "Portfolio risk":
-    s = call("GET", "/v1/model-metrics")
-    st.caption(
-        f"Synthetic portfolio · {s['metadata']['policies']:,} policies · {s['metadata']['paths']:,} lifetime paths · "
-        + health["basis"]
-    )
-    t = pd.DataFrame(s["tails"])
-    kpis(
-        [
-            ("Gross 95% VaR", cad(t.iloc[0].var95)),
-            ("Gross expected shortfall", cad(t.iloc[0].es95)),
-            ("Retained expected shortfall", cad(t.iloc[1].es95)),
-        ]
-    )
-    grid(t, "paired_tail_summary")
-    stress = pd.DataFrame(s["stresses"])
-    chart(
-        px.bar(
-            stress.sort_values("delta_liability"),
-            x="delta_liability",
-            y="scenario",
-            orientation="h",
-            labels={
-                "delta_liability": "Change in liability (CAD)",
-                "scenario": "Stress",
-            },
-        )
-    )
-    with st.expander("Scenario cash flows"):
-        scenario = st.selectbox("Scenario", stress.scenario)
-        result = call(
-            "POST",
-            "/v1/stress-test",
-            dict(
-                policies=s["metadata"]["policies"],
-                seed=s["metadata"]["seed"],
-                scenario=scenario,
-            ),
-        )
-        grid(result["annual"], "scenario_projection")
-    st.subheader("Paired lifetime loss")
-    a, b, c = st.columns(3)
-    count = a.number_input(
-        "Simulation paths", 20, 5000, int(s["metadata"]["paths"]), step=20
-    )
-    share = b.slider("Ceded share", 0.0, 1.0, 0.30)
-    commission = c.slider("Commission on ceded premiums", 0.0, 1.0, 0.12)
-    result = call(
-        "POST",
-        "/v1/simulate",
-        dict(
-            policies=s["metadata"]["policies"],
-            paths=count,
-            share=share,
-            commission=commission,
-            seed=s["metadata"]["seed"],
-        ),
-    )
-    draws = pd.DataFrame(result["samples"])
-    fig = px.histogram(
-        draws,
-        x=["gross_loss", "retained_loss"],
-        barmode="overlay",
-        opacity=0.6,
-        nbins=55,
-        labels={"value": "PV loss (CAD)"},
-    )
-    fig.add_vline(
-        x=result["gross"]["var95"], line_dash="dash", annotation_text="Gross VaR"
-    )
-    chart(fig)
-    kpis(
-        [
-            (
-                "Mean treaty cost",
-                cad(result["retained"]["mean"] - result["gross"]["mean"]),
-            ),
-            ("ES reduction", cad(result["gross"]["es95"] - result["retained"]["es95"])),
-        ]
-    )
-    st.caption(
-        "The insurer cedes the selected share of face claims and premiums, receives a premium commission and retains all expenses. Each path pairs identical deaths and lapses."
-    )
-    st.link_button("Download risk briefing", API + "/v1/reports/risk-briefing")
+elif section in ["Term pricing","In-force valuation"]:
+    policy_view(section,health,call)
+elif section=="Portfolio risk":
+    portfolio_view(call)
 else:
     st.caption(
         "Fictional risk owners and controls · residual scores of 12 or above escalate"
