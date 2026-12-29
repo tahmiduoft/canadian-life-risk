@@ -86,7 +86,7 @@ for view in [
     "Portfolio risk",
     "Risk register",
 ]:
-    app.sidebar.radio[0].set_value(view).run()
+    next(button for button in app.sidebar.button if button.label == view).click().run()
     assert not app.exception and not app.error, (
         view,
         list(app.exception),

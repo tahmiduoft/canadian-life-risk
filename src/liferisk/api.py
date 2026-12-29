@@ -36,9 +36,17 @@ BASIS = "cia" if MODE == "full" else "demo"
 OUT = OUTPUT if MODE == "full" else ROOT / "outputs/smoke"
 DATABASE = DB
 api = FastAPI(
-    title="Canadian Life Risk Workbench", version="1.0", description="Explore Canadian mortality experience, quote a term policy and test a synthetic portfolio. Premiums and liabilities are in Canadian dollars. Open an operation and choose Try it out to send a request to the local service.", docs_url=None, redoc_url=None
+    title="Canadian Life Risk Workbench",
+    version="1.0",
+    description="Explore Canadian mortality experience, quote a term policy and test a synthetic portfolio. Premiums and liabilities are in Canadian dollars. Open an operation and choose Try it out to send a request to the local service.",
+    docs_url=None,
+    redoc_url=None,
 )
-api.mount("/assets/swagger", StaticFiles(directory=str(files("fastapi_offline") / "static")), name="swagger")
+api.mount(
+    "/assets/swagger",
+    StaticFiles(directory=str(files("fastapi_offline") / "static")),
+    name="swagger",
+)
 workers = BoundedSemaphore(1)
 Scenario = Literal[tuple(SHOCKS)]
 Row = dict[str, float | int | str | bool | None]
@@ -151,7 +159,11 @@ def docs():
         swagger_js_url="/assets/swagger/swagger-ui-bundle.js",
         swagger_css_url="/assets/swagger/swagger-ui.css",
         swagger_favicon_url="/assets/swagger/favicon.png",
-        swagger_ui_parameters={"validatorUrl": None, "defaultModelsExpandDepth": -1, "filter": True},
+        swagger_ui_parameters={
+            "validatorUrl": None,
+            "defaultModelsExpandDepth": -1,
+            "filter": True,
+        },
     )
 
 
@@ -322,7 +334,9 @@ def update_risk(key: str, r: RiskPatch):
         return save(c, "risks", r.model_dump(mode="json", exclude_unset=True), key)
 
 
-@api.post("/v1/actions", response_model=Action, status_code=201, tags=["Risk governance"])
+@api.post(
+    "/v1/actions", response_model=Action, status_code=201, tags=["Risk governance"]
+)
 def new_action(a: Action):
     with connection(DATABASE) as c:
         return save(c, "actions", a.model_dump(mode="json"))
