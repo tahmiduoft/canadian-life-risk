@@ -1,0 +1,5 @@
+id,category,cause,event,consequence,owner,likelihood,impact,controls,residual_likelihood,residual_impact,status,reviewed,evidence,scenario,notes,inherent_score,residual_score
+R1,Insurance,Persistent mortality deterioration,More claims than priced,Higher lifetime losses,Chief actuary,4,5,Quarterly A/E and stress review,3,4,Open,2026-11-30,stresses.csv,Mortality +20%,Fictional example,20,12
+R2,Financial,Falling discount rates,Long-dated claims rise in present value,Higher liability,Treasurer,3,4,Rate sensitivity review,3,3,Open,2026-11-30,stresses.csv,Interest -100bp,Fictional example,12,9
+R3,Operational,Expense pressure,Servicing costs exceed allowance,Lower operating margin,Operations lead,3,3,Expense variance review,2,3,Open,2026-11-30,stresses.csv,Expense inflation +2%/yr,Fictional example,9,6
+R4,Model/data,Source revisions or unit errors,Mis-scaled death probabilities,Material mispricing,Model steward,3,5,Source hashes and independent recursion,2,4,Open,2026-12-28,source_qa.csv,,Historical table scale verified against study workbook.,15,8

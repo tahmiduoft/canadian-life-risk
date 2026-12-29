@@ -1,0 +1,15 @@
+{
+  "as_of": "2026-12-28",
+  "open_risks": 4,
+  "escalate": [
+    "R1"
+  ],
+  "action_status": {
+    "Open": 2,
+    "In progress": 1,
+    "Closed": 1
+  },
+  "overdue": [
+    "A1"
+  ]
+}

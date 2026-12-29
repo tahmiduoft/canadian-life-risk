@@ -1,0 +1,5 @@
+id,risk_id,action,owner,due,status
+A1,R1,Evaluate quota-share terms,Chief actuary,2026-12-20,In progress
+A2,R2,Review asset duration mismatch,Treasurer,2027-01-31,Open
+A3,R3,Reconcile administration unit costs,Operations lead,2027-01-31,Open
+A4,R4,Compare source and implementation units,Model steward,2027-01-31,Closed

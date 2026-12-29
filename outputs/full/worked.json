@@ -1,0 +1,54 @@
+{
+  "quote": {
+    "premium": 304.57746438239155,
+    "liability": -162.74406148936757,
+    "annuity": 10.686546479686026,
+    "pv_benefits": 2213.293750424354,
+    "pv_fixed": 683.5505440863805,
+    "pv_premiums": 3254.881229787343,
+    "pv_variable": 195.29287378724055,
+    "pv_profit": 162.74406148936757,
+    "basis": "CIA2014 historical select, age nearest birthday",
+    "currency": "CAD",
+    "time_unit": "year",
+    "version": "1.0",
+    "assumptions": {
+      "annual_discount": 0.035,
+      "lapse_survivors": 0.04,
+      "maintenance": 45.0,
+      "claim": 300.0,
+      "variable": 0.06,
+      "target_at_issue": 0.05,
+      "acquisition": 200.0,
+      "annual_expense_growth": 0.0,
+      "mortality_multiplier": 1.0,
+      "future_improvement": 0.0
+    }
+  },
+  "valuation": {
+    "premium": 304.57746438239155,
+    "liability": 448.37491001874844,
+    "annuity": 9.285377396738554,
+    "pv_benefits": 2685.7397406090513,
+    "pv_fixed": 421.0648705419657,
+    "pv_premiums": 2828.1167033322,
+    "pv_variable": 169.687002199932,
+    "pv_profit": -448.37491001874844,
+    "basis": "CIA2014 historical select, age nearest birthday",
+    "currency": "CAD",
+    "time_unit": "year",
+    "version": "1.0",
+    "assumptions": {
+      "annual_discount": 0.035,
+      "lapse_survivors": 0.04,
+      "maintenance": 45.0,
+      "claim": 300.0,
+      "variable": 0.06,
+      "target_at_issue": 0.05,
+      "acquisition": 0,
+      "annual_expense_growth": 0.0,
+      "mortality_multiplier": 1.0,
+      "future_improvement": 0.0
+    }
+  }
+}

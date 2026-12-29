@@ -1,0 +1,16 @@
+{
+  "mode": "full",
+  "seed": 417,
+  "observations": "Observed CIA base T20 count experience",
+  "portfolio": "Synthetic at-issue 20-year term",
+  "basis": "CIA2014 historical select, age nearest birthday",
+  "policies": 10000,
+  "paths": 5000,
+  "cohorts": 48,
+  "currency": "CAD",
+  "platform": "Darwin 15.6 arm64",
+  "python": "3.11.4",
+  "elapsed_analysis_seconds": 11.88271545781754,
+  "process_peak_mib": 673.921875,
+  "elapsed_with_reports_seconds": 12.704564499901608
+}
