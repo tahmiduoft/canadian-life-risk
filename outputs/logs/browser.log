@@ -1,8 +1,7 @@
-Browser view Experience study visible: Aggregate A/E
-Browser view Term pricing visible: Annual gross premium
-Browser view In-force valuation visible: Base liability
-Browser view Portfolio risk visible: Gross expected shortfall
-Browser view Risk register visible: Overdue actions
+light: heading contrast 13.2:1; cohort filter updates totals and chart
+dark: heading contrast 14.3:1; cohort filter updates totals and chart
+Mobile: named navigation and page-width layout verified
+OpenAPI 3.1.0: 17 rendered operations; interactive GET /health returned ok
 actuarial-report print pages 6
 risk-briefing print pages 1
 PASS · headless Chrome with isolated profile
